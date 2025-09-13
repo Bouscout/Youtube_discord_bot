@@ -15,6 +15,8 @@ class Link_parser():
     def process_words(self, words):
         
         #turning the link into usable google link
+        self.potential_link = [" ".join(mot for mot in words)]
+        return
         if len(words) > 20:
             self.potential_link = [words]
             print('direct link')
@@ -44,6 +46,8 @@ class Link_parser():
 
     #function to check if some links were found with this search then returning them    
     def analyze_link(self):
+        self.final_link = self.potential_link
+        return self.final_link
         self.final_link = []
 
         if len(self.potential_link) < 1 :

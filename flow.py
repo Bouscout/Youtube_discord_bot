@@ -30,14 +30,16 @@ class flow_zik(Link_parser):
     def handle_request(self, mot):
 
         #processing the words into usable link and then search it on google
-        print('le mot est : ', mot)
 
         self.process_words(words=mot)
+        mot = self.potential_link[0]
+        print('le mot est : ', mot)
         liens = self.analyze_link()
         google_link = liens[0]
 
         #passe the good link and download it before returning the info dict
-        infos = self.player.add_dl(liens[0])
+        # infos = self.player.add_dl(liens[0])
+        infos = self.player.add_dl(mot)
 
         # checkig if we need to add to the playlist
         if self.add_playlist :

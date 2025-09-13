@@ -36,7 +36,7 @@ ydl_opts = {
     'logtostderr': False,
     'quiet': True,
     'no_warnings': True,
-    'default_search': 'auto',
+    'default_search': 'ytsearch1',
     'source_address': '0.0.0.0',
     'outtmpl' : '',
 }
@@ -92,6 +92,7 @@ class Music_player():
         self.update_file_name()
         player = youtube_dl.YoutubeDL(ydl_opts)
         all_infos = player.extract_info(lien, download=True )
+        all_infos = all_infos["entries"][0]
 
         nom = all_infos['title']
         duree = all_infos['duration']
@@ -118,6 +119,7 @@ class Music_player():
         player = youtube_dl.YoutubeDL(ydl_opts)
 
         info = player.extract_info(lien, download=True)
+        info = info["entries"][0]
 
         data = {'nom':info['title'] , 'duree':info['duration']}
 
