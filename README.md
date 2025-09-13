@@ -1,9 +1,9 @@
 ## requirements
 ```
 python >= 3.10
-yt-dlp
-request
-python-discord
+
+all requirements in the requirements.txt file
+
 ```
 
 # Usage
