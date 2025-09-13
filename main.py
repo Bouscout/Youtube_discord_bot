@@ -64,8 +64,7 @@ def get_random_song(csv_file_path):
     return f"{artist_name} {song_name}"
 
 
-playlist_name = "playlist/electro.csv"
-print("song is : ", get_random_song(playlist_name))
+
 
 # when he first join the chanel
 @bot.event
@@ -255,8 +254,6 @@ async def repeat(ctx : discord.Interaction):
         print('ca va se repeter') 
         # await FLOW.song_info(ctx=ctx)
 
-
-
 #general command : make the bot join the voice chanel
 @bot.command()
 async def join(ctx):
@@ -282,7 +279,68 @@ async def close(ctx):
 
     sys.exit()
 
+#################################################################
 
+# Helpers pour gérer l'activation/désactivation de playlists
+def _ensure_playlist_file(nom_playlist: str) -> str:
+    os.makedirs('playlist', exist_ok=True)
+    path = os.path.join('playlist', f'{nom_playlist}.csv')
+    if not os.path.exists(path):
+        with open(path, mode='a', encoding='utf-8', newline='') as f:
+            writer = csv.writer(f, delimiter='\t')
+            # Deux colonnes uniquement: id et youtube_query
+            writer.writerow(['id', 'youtube_query'])
+    return path
+
+def _load_playlist_entries(path: str) -> list:
+    ids = []
+    try:
+        with open(path, mode='r', encoding='utf-8') as f:
+            reader = csv.reader(f, delimiter='\t')
+            for i, row in enumerate(reader):
+                if not row:
+                    continue
+                # Ignorer en-tête si présent
+                if i == 0 and row[0].strip().lower() == 'id':
+                    continue
+                # Stocker l'id (colonne 0) pour la déduplication
+                ids.append(row[0].strip())
+    except FileNotFoundError:
+        pass
+    return ids
+
+@bot.tree.command(name='activate_playlist', description='Activer une playlist (créée si absente)')
+async def activate_playlist(ctx: discord.Interaction, *, nom_playlist: str):
+    path = _ensure_playlist_file(nom_playlist)
+    existing_ids = _load_playlist_entries(path)
+
+    # Activer: mémoriser le nom et les IDs déjà présents pour éviter les doublons
+    FLOW.add_playlist = nom_playlist
+    FLOW.song_in_playlist = list(dict.fromkeys(existing_ids))
+
+    page = discord.Embed(
+        title='Playlist activée',
+        description=f'Playlist active: {nom_playlist}\nFichier: {os.path.basename(path)}',
+        colour=discord.Colour.green()
+    )
+    page.set_footer(text='Enjoy Baba fais toi plaiz 😉')
+    await ctx.response.send_message(embed=page)
+
+@bot.tree.command(name='deactivate_playlist', description='Désactiver la playlist active')
+async def deactivate_playlist(ctx: discord.Interaction):
+    active = getattr(FLOW, 'add_playlist', False)
+    FLOW.add_playlist = False
+    FLOW.song_in_playlist = []
+
+    page = discord.Embed(
+        title='Playlist désactivée',
+        description=f'Ancienne playlist: {active}' if active else 'Aucune playlist n’était active.',
+        colour=discord.Colour.red()
+    )
+    page.set_footer(text='Vous pouvez réactiver avec /activate_playlist.')
+    await ctx.response.send_message(embed=page)
+
+##################################################################
 bot.run(TOKEN)
 
 input('appuyez entrez pour fermer le programme')
